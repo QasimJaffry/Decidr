@@ -1,0 +1,207 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Architect AI — editorial, bold, structured */
+
+@layer base {
+  :root {
+    --background: 240 12% 6%;
+    --foreground: 45 25% 96%;
+    --card: 240 10% 10%;
+    --card-foreground: 45 25% 96%;
+    --surface: 240 10% 14%;
+    --surface-foreground: 45 25% 96%;
+    --primary: 32 98% 52%;
+    --primary-foreground: 240 12% 6%;
+    --secondary: 240 8% 18%;
+    --secondary-foreground: 45 25% 96%;
+    --muted: 240 8% 20%;
+    --muted-foreground: 240 6% 55%;
+    --accent: 32 98% 52%;
+    --accent-foreground: 240 12% 6%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 8% 20%;
+    --input: 240 8% 20%;
+    --ring: 32 98% 52%;
+    --radius: 0.75rem;
+    --chart-1: 32 98% 52%;
+    --chart-2: 142 76% 42%;
+    --chart-3: 0 72% 51%;
+    --chart-4: 220 14% 55%;
+  }
+
+  .dark {
+    --background: 240 12% 4%;
+    --foreground: 45 25% 98%;
+    --card: 240 10% 8%;
+    --card-foreground: 45 25% 98%;
+    --surface: 240 10% 12%;
+    --surface-foreground: 45 25% 98%;
+    --primary: 32 98% 55%;
+    --primary-foreground: 240 12% 4%;
+    --secondary: 240 8% 16%;
+    --secondary-foreground: 45 25% 98%;
+    --muted: 240 8% 18%;
+    --muted-foreground: 240 6% 58%;
+    --accent: 32 98% 55%;
+    --accent-foreground: 240 12% 4%;
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 8% 18%;
+    --input: 240 8% 18%;
+    --ring: 32 98% 55%;
+    --chart-1: 32 98% 55%;
+    --chart-2: 142 76% 48%;
+    --chart-3: 0 72% 55%;
+    --chart-4: 220 14% 58%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  ::selection {
+    background: hsl(var(--primary) / 0.25);
+    color: hsl(var(--foreground));
+  }
+  a:focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background rounded-sm;
+  }
+}
+
+/* Hero: grid */
+.bg-hero {
+  background-image:
+    linear-gradient(hsl(var(--border) / 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--border) / 0.18) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+/* Hero: gradient overlay — deeper, softer */
+.hero-gradient {
+  background:
+    radial-gradient(ellipse 120% 100% at 60% -20%, hsl(var(--primary) / 0.12), transparent 45%),
+    radial-gradient(ellipse 70% 70% at 0% 100%, hsl(240 25% 12% / 0.9), transparent 55%),
+    radial-gradient(ellipse 60% 60% at 100% 60%, hsl(240 18% 10% / 0.7), transparent 50%);
+}
+/* Subtle noise overlay for depth */
+.noise-overlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0.02;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Section alternate */
+.section-alt {
+  background: hsl(var(--surface));
+}
+
+/* Matrix visual: scoring grid illusion */
+.matrix-visual {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 200px;
+  aspect-ratio: 1;
+}
+.matrix-cell {
+  background: hsl(var(--border) / 0.4);
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+.matrix-cell:nth-child(1) { opacity: 0.3; }
+.matrix-cell:nth-child(2) { opacity: 0.5; }
+.matrix-cell:nth-child(3) { opacity: 0.7; }
+.matrix-cell:nth-child(4) { opacity: 1; background: hsl(var(--primary) / 0.55); box-shadow: 0 0 20px -4px hsl(var(--primary) / 0.4); }
+.matrix-cell:nth-child(6) { opacity: 0.6; }
+.matrix-cell:nth-child(7) { opacity: 0.9; background: hsl(var(--primary) / 0.35); }
+.matrix-cell:nth-child(8) { opacity: 0.4; }
+.matrix-cell:nth-child(10) { opacity: 0.8; }
+.matrix-cell:nth-child(11) { background: hsl(var(--primary) / 0.45); }
+.matrix-cell:nth-child(13) { opacity: 0.5; }
+.matrix-cell:nth-child(14) { opacity: 0.7; }
+.matrix-cell:nth-child(16) { opacity: 0.6; }
+
+/* Bento card — lift on hover */
+.bento-card {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: var(--radius);
+  transition: border-color 0.2s, box-shadow 0.25s ease, transform 0.25s ease;
+}
+.bento-card:hover {
+  border-color: hsl(var(--border) / 0.8);
+  box-shadow: 0 8px 30px -8px hsl(var(--primary) / 0.08), 0 0 0 1px hsl(var(--border) / 0.3);
+  transform: translateY(-2px);
+}
+
+/* Entrance animations */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s ease-out forwards;
+}
+.animate-fade-in-up-2 { animation-delay: 0.08s; }
+.animate-fade-in-up-3 { animation-delay: 0.16s; }
+.animate-fade-in-up-4 { animation-delay: 0.24s; }
+.animate-fade-in-up-5 { animation-delay: 0.32s; }
+.animate-fade-in-up-6 { animation-delay: 0.4s; }
+.animate-initial { opacity: 0; }
+
+/* Matrix cell subtle pulse */
+@keyframes matrix-glow {
+  0%, 100% { opacity: 1; filter: brightness(1); }
+  50% { opacity: 0.9; filter: brightness(1.1); }
+}
+.matrix-cell.matrix-cell-highlight {
+  animation: matrix-glow 3s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+.skeleton {
+  background: hsl(var(--muted));
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: var(--radius);
+}
+
+/* Print / PDF export */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: #111 !important;
+  }
+  [data-print-content] {
+    color: #111 !important;
+  }
+  .print\:bg-white * {
+    background: white !important;
+    color: #111 !important;
+    border-color: #ddd !important;
+  }
+}
