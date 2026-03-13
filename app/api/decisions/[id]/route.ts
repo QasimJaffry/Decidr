@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUser, DEMO_USER_ID } from "@/lib/demo";
+import { getCurrentUser } from "@/lib/auth";
 import { getDecisionById, deleteDecision } from "@/lib/repositories/decisions";
 
 export async function DELETE(
@@ -10,12 +10,6 @@ export async function DELETE(
   const { data: { user } } = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  if (user.id === DEMO_USER_ID) {
-    return NextResponse.json(
-      { error: "Demo mode: sign up to delete decisions." },
-      { status: 403 }
-    );
   }
 
   const existing = await getDecisionById(id);

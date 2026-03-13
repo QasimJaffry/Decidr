@@ -177,6 +177,27 @@
   animation: matrix-glow 3s ease-in-out infinite;
 }
 
+@keyframes float-soft {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.motion-safe\:animate-float-soft {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: float-soft 10s ease-in-out infinite;
+  }
+}
+
+.motion-safe\:animate-pulse-slow {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: pulse 6s ease-in-out infinite;
+  }
+}
+
 @keyframes skeleton-pulse {
   0%, 100% { opacity: 0.5; }
   50% { opacity: 1; }
@@ -195,6 +216,8 @@
   body {
     background: white !important;
     color: #111 !important;
+    font-size: 12px;
+    line-height: 1.5;
   }
   [data-print-content] {
     color: #111 !important;

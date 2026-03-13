@@ -20,7 +20,7 @@ const DecisionResultsView = dynamic(() => import("./results-view").then((m) => (
   ssr: true,
 });
 import { DeleteDecisionButton } from "@/components/delete-decision-button";
-import { getCurrentUser, DEMO_USER_ID } from "@/lib/demo";
+import { getCurrentUser } from "@/lib/auth";
 
 export default async function DecisionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -29,7 +29,6 @@ export default async function DecisionPage({ params }: { params: Promise<{ id: s
     getDecisionById(id),
   ]);
   if (!decision) notFound();
-  const isDemo = user?.id === DEMO_USER_ID;
 
   const result = decision.result;
   const ranking = result?.ranking ?? [];
@@ -59,17 +58,23 @@ export default async function DecisionPage({ params }: { params: Promise<{ id: s
         : "bg-primary/15 text-primary";
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="space-y-5">
+      <div className="hidden print:flex items-center justify-between border-b border-border/40 pb-3 mb-4 text-xs text-muted-foreground">
+        <span className="font-display text-sm text-foreground">
+          Decidr — Auditable decision workspace
+        </span>
+        <span>
+          Exported {formatDate(new Date().toISOString())}
+        </span>
+      </div>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1 min-w-0">
-          <p className="text-xs font-medium uppercase tracking-widest text-primary">
-            Decision
-          </p>
-          <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl md:text-3xl break-words">
+          <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl break-words">
             {decision.problem_statement}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            {formatDate(decision.created_at)} · <span className="capitalize">{decision.domain}</span>
+          <p className="text-xs text-muted-foreground">
+            Created {formatDate(decision.created_at)} · Updated {formatDate(decision.updated_at)} ·{" "}
+            <span className="capitalize">{decision.domain}</span>
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5 sm:gap-2 no-print shrink-0">
@@ -81,17 +86,55 @@ export default async function DecisionPage({ params }: { params: Promise<{ id: s
           <Button variant="outline" size="sm" asChild className="gap-1.5">
             <Link href="/compare">Compare</Link>
           </Button>
-          {!isDemo && (
-            <DeleteDecisionButton
-              decisionId={decision.id}
-              problemStatement={decision.problem_statement}
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-            />
-          )}
+          <DeleteDecisionButton
+            decisionId={decision.id}
+            problemStatement={decision.problem_statement}
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+          />
         </div>
       </header>
+
+      {ranking[0] && (
+        <Card className="border-border/60 bg-surface/80">
+          <CardHeader className="pb-2">
+            <CardTitle className="font-display text-sm font-semibold">
+              Current recommendation
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Based on your criteria, weights, and risk tolerance.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                Top option
+              </p>
+              <p className="mt-1 text-lg font-semibold text-foreground">
+                {ranking[0].optionName}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Weighted score {ranking[0].weightedScore.toFixed(1)} / 100
+              </p>
+            </div>
+            <div className="flex flex-col gap-1 text-xs text-muted-foreground sm:items-end">
+              <span>
+                Confidence:{" "}
+                <span className="font-mono text-foreground">
+                  {Math.round((result?.confidence ?? 0) * 100)}%
+                </span>
+              </span>
+              <span>
+                Risk level:{" "}
+                <Badge variant="secondary" className={riskColor}>
+                  {(result?.riskLevel ?? "—").toUpperCase()}
+                </Badge>
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <section className="grid gap-4 md:grid-cols-2">
         <Card className="border-border/60">

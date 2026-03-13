@@ -1,15 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import type { DecisionRecord } from "@/types";
 import { randomBytes } from "crypto";
-import { DEMO_USER_ID, getDemoDecisions } from "@/lib/demo";
 
 export async function getDecisionsByUserId(
   userId: string,
   limit = 20
 ): Promise<DecisionRecord[]> {
-  if (userId === DEMO_USER_ID) {
-    return getDemoDecisions().slice(0, limit);
-  }
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("decisions")
@@ -22,9 +18,6 @@ export async function getDecisionsByUserId(
 }
 
 export async function getDecisionCountByUserId(userId: string): Promise<number> {
-  if (userId === DEMO_USER_ID) {
-    return getDemoDecisions().length;
-  }
   const supabase = await createClient();
   const { count, error } = await supabase
     .from("decisions")
@@ -35,9 +28,6 @@ export async function getDecisionCountByUserId(userId: string): Promise<number> 
 }
 
 export async function getDecisionById(id: string): Promise<DecisionRecord | null> {
-  const { getDemoDecisionById } = await import("@/lib/demo");
-  const demo = getDemoDecisionById(id);
-  if (demo) return demo;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("decisions")

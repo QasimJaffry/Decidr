@@ -17,8 +17,8 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Decidr — Decision Intelligence Platform",
-  description: "Structured AI-powered decision engine with weighted evaluation matrices",
+  title: "Decidr — Auditable decision workspace",
+  description: "Auditable decision workspace for product and leadership teams, with weighted matrices, explainable AI reasoning, and shareable decision logs.",
 };
 
 export default function RootLayout({

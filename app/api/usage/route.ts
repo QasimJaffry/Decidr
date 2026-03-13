@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUsage } from "@/lib/repositories/usage";
-import { getCurrentUser } from "@/lib/demo";
+import { getCurrentUser } from "@/lib/auth";
 
 export async function GET() {
   const { data: { user } } = await getCurrentUser();

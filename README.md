@@ -35,7 +35,7 @@ Not a chat app — a structured decision engine.
 | **AI reasoning trace** | Expandable step-by-step explanation for every score |
 | **Comparison mode** | Side-by-side decision comparison with delta visualization |
 | **Share & export** | Public read-only links; PDF export via print |
-| **Auth** | Email/password (Supabase) or demo mode (no signup) |
+| **Auth** | Email/password (Supabase) |
 | **Responsive** | Mobile-first with hamburger nav, scrollable tables, touch-friendly charts |
 
 ---
@@ -46,7 +46,7 @@ Not a chat app — a structured decision engine.
 |-------|-------|
 | **Frontend** | Next.js 15 (App Router), React 18, TypeScript, Tailwind CSS, shadcn/ui, Recharts |
 | **Backend** | Next.js API routes, Supabase (PostgreSQL), Stripe (test mode) |
-| **AI** | OpenAI API (GPT-4o-mini) — structured JSON output only |
+| **AI** | OpenRouter API — structured JSON output only |
 | **Deploy** | Vercel, Supabase hosted |
 
 ---
@@ -76,16 +76,12 @@ Edit `.env.local`:
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `NEXT_PUBLIC_DEMO_MODE` | No | `true` = demo mode (no Supabase, mock data). Set `false` for full auth. |
-| `NEXT_PUBLIC_SUPABASE_URL` | Yes* | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes* | Supabase anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes* | Supabase service role (server-only) |
-| `OPENAI_API_KEY` | Yes** | OpenAI API key for extract & evaluate |
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL (Settings → API) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes* | Publishable key (Settings → API Keys). Use `NEXT_PUBLIC_SUPABASE_ANON_KEY` if using legacy keys. |
+| `SUPABASE_SECRET_KEY` | No | Secret key for backend-only use (optional; app uses publishable + RLS) |
+| `OPENROUTER_API_KEY` | Yes | OpenRouter API key for extract & evaluate |
 | `NEXT_PUBLIC_APP_URL` | No | App URL (default: `http://localhost:3000`) |
 | `STRIPE_*` | No | Stripe keys for billing (optional) |
-
-\* Not needed when `NEXT_PUBLIC_DEMO_MODE=true`  
-\** App uses default criteria/scores if missing; AI features require it
 
 ### 3. Run locally
 
@@ -93,7 +89,7 @@ Edit `.env.local`:
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). In demo mode, click **Try demo** to use mock data without signup.
+Open [http://localhost:3000](http://localhost:3000). Sign up or sign in to use the app.
 
 ### 4. Database (full auth)
 
@@ -121,7 +117,7 @@ decidr/
 │   ├── services/       # AI orchestration, scoring engine
 │   ├── repositories/   # DB queries (decisions, usage)
 │   ├── supabase/       # Supabase client (server + browser)
-│   └── demo.ts         # Demo mode helpers
+│   └── auth.ts         # Server auth helper (getCurrentUser)
 ├── supabase/migrations/
 ├── types/
 └── middleware.ts       # Auth, rate limiting
@@ -142,7 +138,7 @@ decidr/
 │    heatmap, what-if)      │  /api/usage          │  - AI orchestration   │
 │  - Compare / Share        │  /api/health         │                        │
 ├─────────────────────────────────────────────────────────────────────────┤
-│  Supabase (PostgreSQL)   │  Stripe (test)       │  OpenAI API           │
+│  Supabase (PostgreSQL)   │  Stripe (test)       │  OpenRouter API        │
 │  - decisions, usage,     │  - Subscriptions     │  - Structured JSON    │
 │    subscriptions          │  - Webhooks          │    (criteria, scores) │
 └─────────────────────────────────────────────────────────────────────────┘
@@ -186,7 +182,7 @@ decidr/
 1. Create project
 2. Run `supabase/migrations/001_initial.sql`
 3. Enable Email auth
-4. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to Vercel
+4. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or legacy anon key) to Vercel
 
 ### Stripe (optional)
 
@@ -203,7 +199,6 @@ decidr/
 | AI output | Strict JSON | Avoids parsing drift; easier to validate and audit |
 | Scoring | Server-side only | Deterministic, reproducible; no client tampering |
 | Rate limit | In-memory per process | Simple; for multi-instance use Redis or Upstash |
-| Demo mode | Cookie-based | No Supabase needed; good for quick tryouts |
 
 ---
 
@@ -212,7 +207,7 @@ decidr/
 - Supabase RLS: users see only their own `decisions` and `usage`; shared view only via `share_token`
 - API routes use server `createClient()` — JWT validated; no anon bypass for mutations
 - Stripe webhook signature verification
-- Env: `OPENAI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY` server-only
+- Env: `OPENROUTER_API_KEY`, `SUPABASE_SECRET_KEY` (if used), `STRIPE_SECRET_KEY` server-only
 
 ---
 

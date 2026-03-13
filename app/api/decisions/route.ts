@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDecisionsByUserId, createDecision } from "@/lib/repositories/decisions";
 import { incrementUsage } from "@/lib/repositories/usage";
-import { getCurrentUser, DEMO_USER_ID } from "@/lib/demo";
+import { getCurrentUser } from "@/lib/auth";
 import type { AIEvaluationResult } from "@/types";
 
 export async function GET() {
@@ -15,13 +15,6 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const { data: { user } } = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  if (user.id === DEMO_USER_ID) {
-    return NextResponse.json(
-      { error: "Demo mode: sign up to save new decisions." },
-      { status: 403 }
-    );
-  }
 
   const body = await request.json();
   const {

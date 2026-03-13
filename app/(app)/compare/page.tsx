@@ -148,16 +148,13 @@ export default function ComparePage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <header className="space-y-1">
-        <p className="text-xs font-medium uppercase tracking-widest text-primary/90">
-          Compare
-        </p>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          Side-by-side decisions
+        <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+          Compare decisions
         </h1>
-        <p className="text-muted-foreground">
-          Select two decisions to compare option scores and see how they differ.
+        <p className="text-xs text-muted-foreground">
+          Select two decisions to compare option scores, confidence, and risk side by side.
         </p>
       </header>
 

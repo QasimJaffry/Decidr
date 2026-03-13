@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { updateDecisionShareToken, getDecisionById, generateShareToken } from "@/lib/repositories/decisions";
-import { getCurrentUser, DEMO_USER_ID } from "@/lib/demo";
+import { getCurrentUser } from "@/lib/auth";
 
 export async function POST(
   _request: NextRequest,
@@ -8,13 +8,6 @@ export async function POST(
 ) {
   const { data: { user } } = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  if (user.id === DEMO_USER_ID) {
-    return NextResponse.json(
-      { error: "Demo mode: sign up to create share links." },
-      { status: 403 }
-    );
-  }
 
   const { id } = await params;
   const decision = await getDecisionById(id);

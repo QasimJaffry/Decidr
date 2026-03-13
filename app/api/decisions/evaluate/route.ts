@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/demo";
+import { getCurrentUser } from "@/lib/auth";
 import { scoreOptions } from "@/lib/services/ai";
 import {
   computeWeightedScores,

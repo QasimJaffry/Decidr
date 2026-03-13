@@ -28,9 +28,7 @@ function LoginForm() {
   useEffect(() => {
     const error = searchParams.get("error");
     const message = searchParams.get("message");
-    if (error === "demo_not_configured") {
-      toast.error("Demo not configured. Set DEMO_EMAIL and DEMO_PASSWORD in .env and create that user in Supabase.");
-    } else if (error === "demo" && message) {
+    if (error && message) {
       toast.error(decodeURIComponent(message));
     }
   }, [searchParams]);
@@ -99,13 +97,6 @@ function LoginForm() {
             {loading ? "Signing in…" : "Sign in"}
           </Button>
         </form>
-        {process.env.NEXT_PUBLIC_DEMO_MODE === "true" && (
-          <form action="/api/auth/demo" method="POST">
-            <Button type="submit" variant="outline" className="w-full" size="lg">
-              Enter demo (no signup)
-            </Button>
-          </form>
-        )}
         <p className="text-center text-sm text-muted-foreground pt-1">
           Don&apos;t have an account?{" "}
           <Link href="/signup" className="font-medium text-primary hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">

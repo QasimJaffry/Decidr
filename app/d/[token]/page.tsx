@@ -30,6 +30,14 @@ export default async function PublicDecisionPage({
     <div className="min-h-screen bg-background">
       <div className="fixed inset-0 bg-hero hero-gradient pointer-events-none z-0" aria-hidden />
       <div className="relative z-10 mx-auto max-w-2xl space-y-6 sm:space-y-8 px-3 py-10 sm:px-4 sm:py-12 md:py-16">
+        <div className="hidden print:flex items-center justify-between border-b border-border/40 pb-3 mb-4 text-xs text-muted-foreground">
+          <span className="font-display text-sm text-foreground">
+            Decidr — Auditable decision workspace
+          </span>
+          <span>
+            Exported {formatDate(new Date().toISOString())}
+          </span>
+        </div>
         <p className="text-center text-xs font-medium uppercase tracking-widest text-muted-foreground">
           Decidr — Shared decision (read-only)
         </p>
@@ -45,7 +53,7 @@ export default async function PublicDecisionPage({
               </Badge>
             </div>
             <CardDescription>
-              {formatDate(decision.created_at)} · {decision.domain} · Confidence:{" "}
+              Created {formatDate(decision.created_at)} · Updated {formatDate(decision.updated_at)} · {decision.domain} · Confidence:{" "}
               {Math.round((result?.confidence ?? 0) * 100)}%
             </CardDescription>
           </CardHeader>

@@ -1,6 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isDemoMode, DEMO_COOKIE_NAME } from "@/lib/demo";
 
 const RATE_LIMIT = new Map<string, { count: number; resetAt: number }>();
 const RATE_WINDOW_MS = 60_000;
@@ -57,22 +56,11 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
-  // Demo mode: cookie-based session, no Supabase
-  if (isDemoMode()) {
-    const hasDemoSession = request.cookies.get(DEMO_COOKIE_NAME)?.value === "1";
-    if (hasDemoSession && isAuthRoute) {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
-    }
-    if (!hasDemoSession && !isAuthRoute && !isPublicDecision && path !== "/") {
-      const redirect = new URL("/login", request.url);
-      redirect.searchParams.set("next", path);
-      return NextResponse.redirect(redirect);
-    }
-    return response;
-  }
-
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://placeholder.supabase.co";
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "placeholder-key";
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+    "placeholder-key";
   const supabase = createServerClient(
     url,
     key,

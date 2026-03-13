@@ -41,7 +41,7 @@ export async function extractCriteria(
   domain: string,
   options: DecisionOption[]
 ): Promise<ExtractedCriteria> {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
     return {
       criteria: [
@@ -53,12 +53,16 @@ export async function extractCriteria(
     };
   }
 
+  const model = process.env.OPENROUTER_MODEL ?? "openrouter/auto";
   const prompt = `Problem: ${problemStatement}\nDomain: ${domain}\nOptions: ${options.map((o) => o.name).join(", ")}\n\nReturn JSON: ${CRITERIA_EXTRACT_SCHEMA}`;
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model,
       messages: [
         { role: "system", content: CRITERIA_EXTRACT_SYSTEM },
         { role: "user", content: prompt },
@@ -97,7 +101,7 @@ Return only valid JSON.`;
 export async function extractDecisionFromDescription(
   description: string
 ): Promise<ExtractedDecision> {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
     return {
       problemStatement: "Untitled decision",
@@ -111,6 +115,7 @@ export async function extractDecisionFromDescription(
     };
   }
 
+  const model = process.env.OPENROUTER_MODEL ?? "openrouter/auto";
   const schema = `{
   "problemStatement": "string",
   "domain": "engineering" | "startup" | "hiring" | "general",
@@ -119,11 +124,14 @@ export async function extractDecisionFromDescription(
   "constraints": "string or null"
 }`;
 
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model,
       messages: [
         { role: "system", content: EXTRACT_DECISION_SYSTEM },
         { role: "user", content: `User description:\n\n${description}\n\nReturn JSON:\n${schema}` },
@@ -158,10 +166,11 @@ export async function scoreOptions(
   options: DecisionOption[],
   criteria: Criterion[]
 ): Promise<ScoreOptionsOutput> {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.OPENROUTER_API_KEY;
   const criteriaList = criteria.map((c) => `${c.name} (id: ${c.id}, weight: ${c.weight})`).join("\n");
   const optionsList = options.map((o) => `${o.name} (id: ${o.id})`).join("\n");
 
+  const model = process.env.OPENROUTER_MODEL ?? "openrouter/auto";
   const schema = `{
   "optionScores": [
     {
@@ -194,11 +203,14 @@ export async function scoreOptions(
     };
   }
 
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model,
       messages: [
         { role: "system", content: SCORE_OPTIONS_SYSTEM },
         { role: "user", content: prompt },
