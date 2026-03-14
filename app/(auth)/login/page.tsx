@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense, useEffect } from "react";
+import { useState, Suspense, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -17,10 +17,17 @@ import {
 import { toast } from "sonner";
 import { LogIn } from "lucide-react";
 
+// Hardcoded demo user for screenshots — create this in Supabase (Authentication → Users → Add user)
+const DEMO_EMAIL = process.env.NEXT_PUBLIC_DEMO_EMAIL ?? "sarah.chen@acme.co";
+const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "Welcome2026!";
+const BYPASS_AUTH = process.env.NEXT_PUBLIC_BYPASS_AUTH === "true";
+const DEMO_ENABLED = true;
+
 function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next") ?? "/dashboard";
@@ -32,6 +39,55 @@ function LoginForm() {
       toast.error(decodeURIComponent(message));
     }
   }, [searchParams]);
+
+  const demoAttempted = useRef(false);
+  useEffect(() => {
+    if (!searchParams.get("try") || demoAttempted.current) return;
+    demoAttempted.current = true;
+    if (BYPASS_AUTH) {
+      router.replace(next);
+      router.refresh();
+      return;
+    }
+    if (!DEMO_ENABLED) return;
+    (async () => {
+      setDemoLoading(true);
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: DEMO_EMAIL,
+        password: DEMO_PASSWORD,
+      });
+      setDemoLoading(false);
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      router.push(next);
+      router.refresh();
+    })();
+  }, [searchParams, next, router]);
+
+  async function handleDemoLogin() {
+    if (BYPASS_AUTH) {
+      router.push(next);
+      router.refresh();
+      return;
+    }
+    if (!DEMO_ENABLED) return;
+    setDemoLoading(true);
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithPassword({
+      email: DEMO_EMAIL,
+      password: DEMO_PASSWORD,
+    });
+    setDemoLoading(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    router.push(next);
+    router.refresh();
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -97,6 +153,18 @@ function LoginForm() {
             {loading ? "Signing in…" : "Sign in"}
           </Button>
         </form>
+        {DEMO_ENABLED && (
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            size="lg"
+            disabled={loading || demoLoading}
+            onClick={handleDemoLogin}
+          >
+            {demoLoading ? "Signing in…" : "Continue without account"}
+          </Button>
+        )}
         <p className="text-center text-sm text-muted-foreground pt-1">
           Don&apos;t have an account?{" "}
           <Link href="/signup" className="font-medium text-primary hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">

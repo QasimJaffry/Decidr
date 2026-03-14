@@ -26,7 +26,6 @@ import {
   Zap,
   GitCompare,
 } from "lucide-react";
-
 function riskBadgeClass(risk: string | undefined): string {
   if (risk === "low") return "bg-emerald-500/15 text-emerald-400 border-0";
   if (risk === "high") return "bg-red-500/15 text-red-400 border-0";
@@ -103,7 +102,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
               : "Track confidence, risk, and how your recommendations evolve across decisions."}
           </p>
         </div>
-        <div className="flex flex-col gap-1.5 sm:items-end">
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           <Button asChild className="gap-1.5 w-full shrink-0 sm:w-auto" size="sm">
             <Link href="/decisions/new">
               <Plus className="h-4 w-4" />
@@ -124,9 +123,9 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       {/* Filters + stat tiles */}
       <section className="space-y-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-muted-foreground">Filter</span>
-            <div className="inline-flex items-center gap-1 rounded-full bg-muted/50 px-1 py-1">
+          <div className="flex items-center gap-2 text-xs min-w-0 overflow-x-auto pb-1 -mx-1 px-1 sm:overflow-visible sm:pb-0 sm:mx-0" style={{ WebkitOverflowScrolling: "touch" } as React.CSSProperties}>
+            <span className="text-muted-foreground shrink-0">Filter</span>
+            <div className="inline-flex items-center gap-1 rounded-full bg-muted/50 px-1 py-1 shrink-0">
               {[
                 { label: "All", value: "all" },
                 { label: "Engineering", value: "engineering" },
@@ -288,7 +287,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                   <li key={d.id}>
                     <Link
                       href={`/decisions/${d.id}`}
-                      className="group block rounded-lg border border-border/60 bg-card p-4 hover:border-border transition-colors"
+                      className="group block rounded-lg border border-border/60 bg-card p-4 hover:border-border transition-colors min-w-0 touch-manipulation"
                     >
                       <div className="flex flex-col gap-2.5">
                         <p className="line-clamp-2 font-medium text-foreground group-hover:text-primary transition-colors">

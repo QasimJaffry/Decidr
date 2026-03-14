@@ -39,7 +39,7 @@ const TEMPLATES: Record<
 > = {
   crm: {
     label: "Choose a CRM",
-    problemStatement: "Choose a CRM for our 2025 GTM motion",
+    problemStatement: "Choose a CRM for our 2026 GTM motion",
     domain: "startup",
     constraints: "Budget under $800/month. Team of 10 sellers and 3 CS reps.",
     riskTolerance: 40,
@@ -419,7 +419,7 @@ export default function NewDecisionPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 <textarea
-                  placeholder="e.g. I'm deciding between PostgreSQL, ClickHouse, and BigQuery for our analytics service. Budget under $500/mo. I care about cost, query performance, and how much ops we'll need."
+                  placeholder="Paste or type your decision here. We'll extract options and criteria."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full min-h-[140px] rounded-lg border border-input bg-background px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background resize-none text-sm"

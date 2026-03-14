@@ -74,7 +74,7 @@ export function AppNav({ userEmail }: { userEmail: string }) {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="gap-1.5 min-w-0 max-w-[180px] lg:max-w-[220px] border-border/70 bg-background/80">
-              <span className="truncate">{userEmail || "Demo"}</span>
+              <span className="truncate">{userEmail || "Account"}</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56 rounded-lg border border-border">
@@ -118,7 +118,7 @@ export function AppNav({ userEmail }: { userEmail: string }) {
               })}
               <div className="mt-4 pt-4 border-t border-border">
                 <p className="px-2 py-1.5 text-xs text-muted-foreground truncate">
-                  {userEmail || "Demo"}
+                  {userEmail || "Account"}
                 </p>
                 <Button
                   variant="ghost"

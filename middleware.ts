@@ -51,8 +51,18 @@ export async function middleware(request: NextRequest) {
   const isPublicDecision = path.startsWith("/d/");
   const isApi = path.startsWith("/api");
   const isHealth = path === "/api/health";
+  const isPublicPage =
+    path === "/" ||
+    path === "/privacy" ||
+    path === "/terms" ||
+    path === "/contact";
 
   if (isHealth || isApi || isAuthCallback) {
+    return response;
+  }
+
+  // Bypass auth: no Supabase, allow all app routes (for screenshots / local demo)
+  if (process.env.NEXT_PUBLIC_BYPASS_AUTH === "true") {
     return response;
   }
 
@@ -86,7 +96,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
-  if (!user && !isAuthRoute && !isPublicDecision && path !== "/") {
+  if (!user && !isAuthRoute && !isPublicDecision && !isPublicPage) {
     const redirect = new URL("/login", request.url);
     redirect.searchParams.set("next", path);
     return NextResponse.redirect(redirect);

@@ -27,7 +27,7 @@ This guide walks you through setting up Supabase from scratch so your Decidr app
 
 ## Part 2: Get your API keys and add them to the app
 
-Supabase now uses **publishable** and **secret** keys (2025+). The old **anon** and **service_role** keys still work but are legacy; use the new ones when possible.
+Supabase now uses **publishable** and **secret** keys (2025/2026). The old **anon** and **service_role** keys still work but are legacy; use the new ones when possible.
 
 ### 2.1 Find Project URL and new keys in Supabase
 

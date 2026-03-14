@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth";
+import { DEMO_USER_ID } from "@/lib/demo-bypass";
 import {
   ArrowRight,
   Sparkles,
@@ -15,7 +16,8 @@ import {
 
 export default async function HomePage() {
   const { data: { user } } = await getCurrentUser();
-  if (user) redirect("/dashboard");
+  // When bypass auth is on, demo user can still see landing (for screenshots); only redirect real Supabase users
+  if (user && user.id !== DEMO_USER_ID) redirect("/dashboard");
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -92,6 +94,9 @@ export default async function HomePage() {
                 <Button asChild size="lg" variant="outline" className="gap-2 border-border bg-background/80 backdrop-blur hover:bg-muted/60">
                   <Link href="/login">Sign in</Link>
                 </Button>
+                <Button asChild size="lg" variant="secondary" className="gap-2">
+                  <Link href="/login?try=demo">Preview app</Link>
+                </Button>
               </div>
               <p className="mt-4 text-xs text-muted-foreground">
                 No credit card required · Shareable decision reports · Built for teams.
@@ -108,7 +113,7 @@ export default async function HomePage() {
                         Decision matrix
                       </p>
                       <p className="mt-1 text-sm font-medium text-foreground">
-                        CRM for 2025 GTM
+                        CRM for 2026 GTM
                       </p>
                     </div>
                     <div className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-1 text-[11px] font-medium text-emerald-400 ring-1 ring-emerald-500/30">
@@ -389,7 +394,16 @@ export default async function HomePage() {
             <span className="font-display text-sm font-medium text-muted-foreground">
               Decidr
             </span>
-            <div className="flex flex-wrap justify-center gap-6 sm:gap-8 text-sm">
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm sm:gap-8">
+              <Link href="/privacy" className="text-muted-foreground hover:text-foreground transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+                Privacy
+              </Link>
+              <Link href="/terms" className="text-muted-foreground hover:text-foreground transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+                Terms
+              </Link>
+              <Link href="/contact" className="text-muted-foreground hover:text-foreground transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+                Contact
+              </Link>
               <Link href="/login" className="text-muted-foreground hover:text-foreground transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                 Sign in
               </Link>
