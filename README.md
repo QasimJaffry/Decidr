@@ -2,6 +2,8 @@
 
 **Structured Decision Intelligence Platform** — Convert qualitative decisions into weighted evaluation matrices with explainable AI reasoning. Built in 2026.
 
+**Live app:** [https://decidr-henna.vercel.app/](https://decidr-henna.vercel.app/)
+
 [![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue?logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38bdf8?logo=tailwind-css)](https://tailwindcss.com/)
