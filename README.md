@@ -63,8 +63,8 @@ Not a chat app — a structured decision engine.
 ### 1. Clone & install
 
 ```bash
-git clone https://github.com/your-username/decidr.git
-cd decidr
+git clone https://github.com/QasimJaffry/Decidr.git
+cd Decidr
 npm install
 ```
 
