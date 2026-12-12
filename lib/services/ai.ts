@@ -1,5 +1,42 @@
 import type { Criterion, DecisionOption } from "@/types";
 import type { DecisionDomain } from "@/types";
+import {
+  alignScores,
+  criteriaReply,
+  decisionReply,
+  normalizeWeights,
+  parseModelJson,
+  scoresReply,
+} from "./ai-parse";
+
+const DEFAULT_CRITERIA = [
+  { name: "Feasibility", weight: 34 },
+  { name: "Impact", weight: 33 },
+  { name: "Cost", weight: 33 },
+];
+
+/** One chat call to OpenRouter in JSON mode; returns the raw message text. */
+async function chatJson(system: string, user: string, temperature: number): Promise<string> {
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model: process.env.OPENROUTER_MODEL ?? "openrouter/auto",
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+      response_format: { type: "json_object" },
+      temperature,
+    }),
+  });
+  if (!res.ok) throw new Error(`OpenRouter error: ${res.status}`);
+  const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+  return data.choices?.[0]?.message?.content ?? "";
+}
 
 const CRITERIA_EXTRACT_SYSTEM = `You are a decision analyst. Extract 3-6 evaluation criteria suitable for the given problem and domain. Return only valid JSON.`;
 
@@ -53,41 +90,13 @@ export async function extractCriteria(
     };
   }
 
-  const model = process.env.OPENROUTER_MODEL ?? "openrouter/auto";
   const prompt = `Problem: ${problemStatement}\nDomain: ${domain}\nOptions: ${options.map((o) => o.name).join(", ")}\n\nReturn JSON: ${CRITERIA_EXTRACT_SCHEMA}`;
-  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: CRITERIA_EXTRACT_SYSTEM },
-        { role: "user", content: prompt },
-      ],
-      response_format: { type: "json_object" },
-      temperature: 0.3,
-    }),
-  });
-  if (!res.ok) throw new Error(`OpenAI error: ${res.status}`);
-  const data = (await res.json()) as { choices: Array<{ message: { content: string } }> };
-  const raw = data.choices[0]?.message?.content ?? "{}";
-  const parsed = JSON.parse(raw) as ExtractedCriteria;
-  if (!parsed.criteria?.length) {
-    parsed.criteria = [
-      { id: "c1", name: "Feasibility", weight: 34 },
-      { id: "c2", name: "Impact", weight: 33 },
-      { id: "c3", name: "Cost", weight: 33 },
-    ];
-  }
-  const total = parsed.criteria.reduce((s, c) => s + c.weight, 0) || 1;
-  parsed.criteria = parsed.criteria.map((c) => ({
-    ...c,
-    weight: Math.round((c.weight / total) * 100),
-  }));
-  return parsed;
+  const parsed = criteriaReply.parse(parseModelJson(await chatJson(CRITERIA_EXTRACT_SYSTEM, prompt, 0.3)));
+  const list = parsed.criteria.length ? parsed.criteria : DEFAULT_CRITERIA;
+  return {
+    criteria: normalizeWeights(list).map((c, i) => ({ id: `c${i + 1}`, name: c.name, weight: c.weight })),
+    reasoning: parsed.reasoning,
+  };
 }
 
 const EXTRACT_DECISION_SYSTEM = `You are a decision analyst. From a user's free-form description of a decision they need to make, extract:
@@ -115,7 +124,6 @@ export async function extractDecisionFromDescription(
     };
   }
 
-  const model = process.env.OPENROUTER_MODEL ?? "openrouter/auto";
   const schema = `{
   "problemStatement": "string",
   "domain": "engineering" | "startup" | "hiring" | "general",
@@ -123,41 +131,19 @@ export async function extractDecisionFromDescription(
   "criteria": [{"name": "string", "weight": number}],
   "constraints": "string or null"
 }`;
-
-  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: EXTRACT_DECISION_SYSTEM },
-        { role: "user", content: `User description:\n\n${description}\n\nReturn JSON:\n${schema}` },
-      ],
-      response_format: { type: "json_object" },
-      temperature: 0.3,
-    }),
-  });
-  if (!res.ok) throw new Error(`OpenAI error: ${res.status}`);
-  const data = (await res.json()) as { choices: Array<{ message: { content: string } }> };
-  const raw = data.choices[0]?.message?.content ?? "{}";
-  const parsed = JSON.parse(raw) as ExtractedDecision;
-  if (!parsed.options?.length) parsed.options = [{ name: "Option A" }, { name: "Option B" }];
-  if (!parsed.criteria?.length) {
-    parsed.criteria = [
-      { name: "Feasibility", weight: 34 },
-      { name: "Impact", weight: 33 },
-      { name: "Cost", weight: 33 },
-    ];
-  }
-  const total = parsed.criteria.reduce((s, c) => s + c.weight, 0) || 1;
-  parsed.criteria = parsed.criteria.map((c) => ({
-    ...c,
-    weight: Math.round((c.weight / total) * 100),
-  }));
-  return parsed;
+  const raw = await chatJson(
+    EXTRACT_DECISION_SYSTEM,
+    `User description:\n\n${description}\n\nReturn JSON:\n${schema}`,
+    0.3,
+  );
+  const parsed = decisionReply.parse(parseModelJson(raw));
+  return {
+    problemStatement: parsed.problemStatement || "Untitled decision",
+    domain: parsed.domain,
+    options: parsed.options.length >= 2 ? parsed.options : [{ name: "Option A" }, { name: "Option B" }],
+    criteria: normalizeWeights(parsed.criteria.length ? parsed.criteria : DEFAULT_CRITERIA),
+    constraints: parsed.constraints ?? undefined,
+  };
 }
 
 export async function scoreOptions(
@@ -170,7 +156,6 @@ export async function scoreOptions(
   const criteriaList = criteria.map((c) => `${c.name} (id: ${c.id}, weight: ${c.weight})`).join("\n");
   const optionsList = options.map((o) => `${o.name} (id: ${o.id})`).join("\n");
 
-  const model = process.env.OPENROUTER_MODEL ?? "openrouter/auto";
   const schema = `{
   "optionScores": [
     {
@@ -203,26 +188,10 @@ export async function scoreOptions(
     };
   }
 
-  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: SCORE_OPTIONS_SYSTEM },
-        { role: "user", content: prompt },
-      ],
-      response_format: { type: "json_object" },
-      temperature: 0.2,
-    }),
-  });
-  if (!res.ok) throw new Error(`OpenAI error: ${res.status}`);
-  const data = (await res.json()) as { choices: Array<{ message: { content: string } }> };
-  const raw = data.choices[0]?.message?.content ?? "{}";
-  const parsed = JSON.parse(raw) as ScoreOptionsOutput;
-  if (!parsed.optionScores?.length) throw new Error("Invalid AI response: missing optionScores");
-  return parsed;
+  const parsed = scoresReply.parse(parseModelJson(await chatJson(SCORE_OPTIONS_SYSTEM, prompt, 0.2)));
+  return {
+    optionScores: alignScores(parsed, options, criteria),
+    certainty: parsed.certainty,
+    reasoningTrace: parsed.reasoningTrace,
+  };
 }

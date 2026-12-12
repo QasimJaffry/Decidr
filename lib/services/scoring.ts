@@ -44,19 +44,25 @@ export function classifyRisk(
   return "medium";
 }
 
+/**
+ * How sure the engine is about its top pick, 0 to 1.
+ * The main signal is the lead the winner has over the runner-up: a 20-point lead counts as
+ * fully clear, a tie as not clear at all. Criteria coverage and the model's own certainty
+ * make up the rest. (An earlier version used the spread of all totals and read a wide spread
+ * as less confident, which is backwards: a clear winner widens the spread.)
+ */
 export function computeConfidence(
   optionScores: OptionScores[],
   criteriaCoverage: number,
   aiCertainty: number
 ): number {
   if (optionScores.length === 0) return 0;
-  const scores = optionScores.map((o) => o.weightedTotal);
-  const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
-  const variance = scores.reduce((a, b) => a + (b - mean) ** 2, 0) / scores.length;
-  const spread = Math.sqrt(variance);
-  const spreadFactor = Math.max(0, 1 - spread / 50);
+  const totals = optionScores.map((o) => o.weightedTotal).sort((a, b) => b - a);
+  const lead = totals.length > 1 ? totals[0] - totals[1] : 20;
+  const margin = Math.min(1, Math.max(0, lead / 20));
   const coverage = Math.min(1, criteriaCoverage / 100);
-  return (spreadFactor * 0.4 + coverage * 0.3 + Math.min(1, aiCertainty) * 0.3);
+  const certainty = Math.min(1, Math.max(0, aiCertainty));
+  return margin * 0.4 + coverage * 0.3 + certainty * 0.3;
 }
 
 export function buildRanking(optionScores: OptionScores[]): AIEvaluationResult["ranking"] {
